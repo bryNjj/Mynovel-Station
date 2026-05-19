@@ -1,0 +1,20 @@
+{
+  "name": "mynovel-station",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "npm@11.12.1",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run build -w @mynovel/shared && concurrently \"npm run dev -w @mynovel/api\" \"npm run dev -w @mynovel/web\"",
+    "build": "npm run build -w @mynovel/shared && npm run build -w @mynovel/api && npm run build -w @mynovel/web",
+    "lint": "npm run build -w @mynovel/shared && npm run lint -w @mynovel/api && npm run lint -w @mynovel/web",
+    "test": "npm run test -w @mynovel/api",
+    "check": "npm run build"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

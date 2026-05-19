@@ -1,0 +1,24 @@
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { useQuery } from '@tanstack/react-query';
+import { Button, Card, Col, Empty, List, Progress, Row, Space, Spin, Statistic, Typography } from 'antd';
+import { useNavigate, useParams } from 'react-router-dom';
+import { getDashboard } from '../../api/books';
+const { Title, Text, Paragraph } = Typography;
+export const BookDashboardPage = () => {
+    const { bookId = '' } = useParams();
+    const navigate = useNavigate();
+    const dashboardQuery = useQuery({
+        queryKey: ['dashboard', bookId],
+        queryFn: () => getDashboard(bookId),
+        enabled: Boolean(bookId)
+    });
+    if (dashboardQuery.isLoading) {
+        return _jsx(Spin, { size: 'large', style: { margin: 40 } });
+    }
+    if (!dashboardQuery.data) {
+        return _jsx(Empty, { description: '\u672A\u627E\u5230\u4E66\u7C4D\u9879\u76EE' });
+    }
+    const { meta, plotThreadCounts, unresolvedPlotThreads, mainCharacterSummaries, recentChapters, recentRuns, recentFailedRuns, pendingAuditChapters } = dashboardQuery.data;
+    const progress = meta.plannedChapters ? Math.min(100, Math.round((meta.totalChapters / meta.plannedChapters) * 100)) : 0;
+    return (_jsx("div", { style: { minHeight: '100vh', background: '#0f172a', padding: 24 }, children: _jsxs(Space, { direction: 'vertical', size: 20, style: { width: '100%' }, children: [_jsxs(Space, { style: { width: '100%', justifyContent: 'space-between' }, children: [_jsxs("div", { children: [_jsx(Title, { level: 2, style: { color: '#fff', margin: 0 }, children: meta.title }), _jsx(Text, { type: 'secondary', children: meta.genre }), _jsx(Paragraph, { style: { color: '#cbd5e1', marginTop: 8 }, children: meta.description })] }), _jsxs(Space, { children: [_jsx(Button, { onClick: () => navigate('/'), children: "\u8FD4\u56DE\u4E66\u67B6" }), _jsx(Button, { onClick: () => navigate(`/books/${bookId}/workbench`), type: 'primary', children: "\u8FDB\u5165\u5199\u4F5C\u5DE5\u4F5C\u53F0" })] })] }), _jsxs(Row, { gutter: [16, 16], children: [_jsx(Col, { span: 6, children: _jsx(Card, { children: _jsx(Statistic, { title: '\u603B\u7AE0\u8282\u6570', value: meta.totalChapters }) }) }), _jsx(Col, { span: 6, children: _jsx(Card, { children: _jsx(Statistic, { title: '\u603B\u5B57\u6570', value: meta.totalWords }) }) }), _jsx(Col, { span: 6, children: _jsx(Card, { children: _jsx(Statistic, { title: '\u672A\u89E3\u51B3\u4F0F\u7B14', value: unresolvedPlotThreads }) }) }), _jsx(Col, { span: 6, children: _jsx(Card, { children: _jsx(Statistic, { title: '\u6700\u8FD1\u7F16\u8F91', value: new Date(meta.updatedAt).toLocaleString() }) }) })] }), _jsxs(Card, { title: '\u5199\u4F5C\u8FDB\u5EA6', children: [_jsx(Progress, { percent: progress, status: 'active' }), _jsxs(Text, { children: [meta.totalChapters, " / ", meta.plannedChapters, " \u7AE0\uFF0C\u76EE\u6807\u6BCF\u7AE0 ", meta.targetWordsPerChapter, " \u5B57"] })] }), _jsxs(Row, { gutter: [16, 16], children: [_jsx(Col, { span: 12, children: _jsx(Card, { title: '\u4F0F\u7B14\u72B6\u6001\u5206\u5E03', children: _jsxs(Space, { direction: 'vertical', children: [_jsxs(Text, { children: ["planned: ", plotThreadCounts.planned] }), _jsxs(Text, { children: ["seeded: ", plotThreadCounts.seeded] }), _jsxs(Text, { children: ["progressing: ", plotThreadCounts.progressing] }), _jsxs(Text, { children: ["resolved: ", plotThreadCounts.resolved] })] }) }) }), _jsx(Col, { span: 12, children: _jsx(Card, { title: '\u4E3B\u8981\u89D2\u8272\u5F53\u524D\u72B6\u6001\u6458\u8981', children: mainCharacterSummaries.length ? (_jsx(List, { dataSource: mainCharacterSummaries, renderItem: (item) => (_jsx(List.Item, { children: _jsx(List.Item.Meta, { title: item.name, description: item.currentState || '暂无状态' }) })) })) : (_jsx(Empty, { description: '\u8FD8\u6CA1\u6709\u4E3B\u8981\u89D2\u8272' })) }) })] }), _jsxs(Row, { gutter: [16, 16], children: [_jsx(Col, { span: 8, children: _jsx(Card, { title: '\u6700\u8FD1\u7AE0\u8282\u6458\u8981', children: _jsx(List, { dataSource: recentChapters, renderItem: (item) => _jsx(List.Item, { children: `第 ${item.number} 章 · ${item.title || '未命名章节'}` }) }) }) }), _jsx(Col, { span: 8, children: _jsx(Card, { title: '\u6700\u8FD1\u5DE5\u4F5C\u6D41\u8BB0\u5F55', children: _jsx(List, { dataSource: recentRuns, renderItem: (item) => _jsx(List.Item, { children: `${item.type} · ${item.status}` }) }) }) }), _jsx(Col, { span: 8, children: _jsxs(Card, { title: '\u5F85\u5BA1\u8BA1\u7AE0\u8282 / \u6700\u8FD1\u5931\u8D25\u5DE5\u4F5C\u6D41', children: [_jsx(List, { header: '\u5F85\u5BA1\u8BA1\u7AE0\u8282', dataSource: pendingAuditChapters, renderItem: (item) => _jsx(List.Item, { children: `第 ${item.number} 章 · ${item.title || '未命名章节'}` }) }), _jsx(List, { header: '\u6700\u8FD1\u5931\u8D25\u5DE5\u4F5C\u6D41', dataSource: recentFailedRuns, renderItem: (item) => _jsx(List.Item, { children: `${item.type} · ${item.error?.message || '执行失败'}` }) })] }) })] })] }) }));
+};
